@@ -1,6 +1,6 @@
 {
   "name": "flop-earn",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run FLOP Testnet voucher sessions with long prompts on a ready miner, then check them on chain.",
   "type": "module",
   "bin": { "flop-earn": "earn.mjs" },
