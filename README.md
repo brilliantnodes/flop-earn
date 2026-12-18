@@ -30,6 +30,7 @@ Failed miners are parked for 30 minutes (`~/.flop-earn/state.json`).
 | `--task <file>` | Brilliant Nodes `/api/task?size=full` | Use your own long document + question |
 | `--quote` | | Show the cost of the first session and stop, signing nothing |
 | `--json` | | One JSON line per round |
+| `--no-stats` | | Don't send your wallet address with Brilliant Nodes pick calls |
 
 ## Using it from an AI agent
 
@@ -39,4 +40,5 @@ Copy `SKILL.md` into your agent's skills folder (Claude Code: `.claude/skills/fl
 
 - Testnet only. Never point it at a miner you operate yourself: self-dealing earns no credit.
 - The script spends test FLOP from your wallet. It refuses to open when escrow plus fees would exceed your free balance.
+- Usage stats: calls to the Brilliant Nodes pick endpoint include your public wallet address (`buyer=`), so we can count sessions the tool brings. Nothing else is sent, and other pickers never get it. Turn it off with `--no-stats`.
 - MIT licence. Issues and PRs welcome.
