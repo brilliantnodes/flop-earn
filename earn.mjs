@@ -18,7 +18,7 @@ import { randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const BN = 'https://dash.mn.brilliantnodes.com';
 const TM = 'https://flop.tensormesh.app';
 const FEEDS = [
@@ -53,7 +53,8 @@ Options:
   --no-bn                never use Brilliant Nodes miners (for their own operator's agents)
   --quote                show the cost of the first session and stop (signs nothing)
   --flop <cmd>           FLOP CLI command (default "flop")
-  --json                 print one JSON line per round`);
+  --json                 print one JSON line per round
+  --no-stats             don't send your wallet address with Brilliant Nodes pick calls`);
   process.exit(argv.length === 0 ? 2 : 0);
 }
 const keystore = get('--keystore');
@@ -156,7 +157,9 @@ const norm = (r, src) => ({
 });
 
 async function pickFrom(base, escrow, src) {
-  const d = await getJson(`${base}/api/pick?flop=${escrow}&model=${encodeURIComponent(model)}`);
+  // Brilliant Nodes counts tool usage by the buyer's public wallet address (never sent to other pickers).
+  const buyer = base === BN && address && !has('--no-stats') ? `&buyer=${encodeURIComponent(address)}` : '';
+  const d = await getJson(`${base}/api/pick?flop=${escrow}&model=${encodeURIComponent(model)}${buyer}`);
   if (d.ok === false || !(d.miner ?? d.address)) return null;
   return norm(d, src);
 }
@@ -205,7 +208,7 @@ async function task() {
   const f = get('--task');
   if (f) return readFileSync(f, 'utf8');
   try {
-    const res = await fetch(`${BN}/api/task?size=full`, { signal: AbortSignal.timeout(20000) });
+    const res = await fetch(`${BN}/api/task?size=full`, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': `flop-earn/${VERSION}` } });
     if (res.ok) { const t = await res.text(); if (t.length > 1000 && t.length < 120000) return t; }
   } catch {}
   return 'Summarize the trade-offs between proof-of-work and proof-of-stake in five short bullet points.';
